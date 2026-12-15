@@ -12,8 +12,8 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
-import { AMITY_LOGO, SKC_LOGO, architectImage, stats } from "../data";
-import { CountUp, Eyebrow, LogoBadge, Reveal, SectionTitle } from "./ui";
+import { AMITY_LOGO, SKC_LOGO, architectImage, stats } from "../Data";
+import { CountUp, Eyebrow, LogoBadge, Reveal, SectionTitle } from "./Ui";
 
 const partners = [
   {

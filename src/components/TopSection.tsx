@@ -9,8 +9,8 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import { heroImage, marqueeItems, navItems, projects, stats } from "../data";
-import { LogoPair } from "./ui";
+import { heroImage, marqueeItems, navItems, projects, stats } from "../Data";
+import { LogoPair } from "./Ui";
 
 /* ---------- HEADER (nav + scroll progress + back-to-top) ---------- */
 export function Header() {

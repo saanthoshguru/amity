@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { SKC_LOGO, AMITY_LOGO } from "../data";
+import { SKC_LOGO, AMITY_LOGO } from "../Data";
 
 export function useInView<T extends HTMLElement>(threshold = 0.15) {
   const ref = useRef<T>(null);
