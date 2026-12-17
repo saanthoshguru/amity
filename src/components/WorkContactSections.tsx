@@ -20,8 +20,8 @@ import {
   navItems,
   projectFilters,
   projects,
-} from "../data";
-import { Eyebrow, LogoPair, Reveal, SectionTitle } from "./ui";
+} from "../Data";
+import { Eyebrow, LogoPair, Reveal, SectionTitle } from "./Ui";
 
 /* ---------- WORK (filter + gallery modal) ---------- */
 export function WorkSection() {
