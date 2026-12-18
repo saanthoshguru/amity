@@ -5,6 +5,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Instagram,
+  Loader2,
+  AlertCircle,
   Linkedin,
   Mail,
   MapPin,
@@ -29,7 +31,8 @@ export function WorkSection() {
   const [active, setActive] = useState<number | null>(null);
 
   const list = useMemo(
-    () => (filter === "All" ? projects : projects.filter((p) => p.by === filter)),
+    () =>
+      filter === "All" ? projects : projects.filter((p) => p.by === filter),
     [filter],
   );
   const current = active !== null ? list[active] : null;
@@ -121,8 +124,12 @@ export function WorkSection() {
                 </span>
 
                 <div className="absolute inset-x-6 bottom-6 text-white">
-                  <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-gold-200">{p.type}</span>
-                  <h3 className="mt-2 font-serif text-2xl font-medium sm:text-3xl">{p.name}</h3>
+                  <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-gold-200">
+                    {p.type}
+                  </span>
+                  <h3 className="mt-2 font-serif text-2xl font-medium sm:text-3xl">
+                    {p.name}
+                  </h3>
                   <p className="mt-2 flex items-center gap-2 text-xs text-white/75">
                     <MapPin size={14} /> {p.location}
                   </p>
@@ -192,13 +199,20 @@ export function WorkSection() {
             </div>
 
             <div className="overflow-y-auto p-5 sm:p-8">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-gold-600">{current.by}</span>
-              <h3 className="mt-2 font-serif text-3xl font-medium text-navy-900 sm:text-4xl">{current.name}</h3>
+              <span className="text-[10px] font-bold uppercase tracking-widest text-gold-600">
+                {current.by}
+              </span>
+              <h3 className="mt-2 font-serif text-3xl font-medium text-navy-900 sm:text-4xl">
+                {current.name}
+              </h3>
               <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-slate-500">
                 <span className="flex items-center gap-2">
-                  <MapPin size={16} className="text-gold-600" /> {current.location}
+                  <MapPin size={16} className="text-gold-600" />{" "}
+                  {current.location}
                 </span>
-                <span className="rounded-full bg-cream px-4 py-2 text-xs font-semibold text-navy-900">{current.type}</span>
+                <span className="rounded-full bg-cream px-4 py-2 text-xs font-semibold text-navy-900">
+                  {current.type}
+                </span>
               </div>
 
               <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -218,10 +232,16 @@ export function WorkSection() {
                         onClick={() => setActive(i)}
                         aria-label={`Show ${p.name}`}
                         className={`h-12 w-16 overflow-hidden rounded-lg border-2 transition ${
-                          i === active ? "border-gold-500" : "border-transparent opacity-60 hover:opacity-100"
+                          i === active
+                            ? "border-gold-500"
+                            : "border-transparent opacity-60 hover:opacity-100"
                         }`}
                       >
-                        <img src={p.image} alt="" className="h-full w-full object-cover" />
+                        <img
+                          src={p.image}
+                          alt=""
+                          className="h-full w-full object-cover"
+                        />
                       </button>
                     ))}
                   </div>
@@ -237,9 +257,21 @@ export function WorkSection() {
 
 /* ---------- PROCESS (connected timeline) ---------- */
 const steps = [
-  { n: "01", t: "Listen & discover", d: "We understand your vision, budget, site and the life you want your home to hold." },
-  { n: "02", t: "Shape & design", d: "Our team turns the conversation into a considered plan with transparent next steps." },
-  { n: "03", t: "Build & hand over", d: "We manage the details, keep you informed and deliver a home ready for your first day in it." },
+  {
+    n: "01",
+    t: "Listen & discover",
+    d: "We understand your vision, budget, site and the life you want your home to hold.",
+  },
+  {
+    n: "02",
+    t: "Shape & design",
+    d: "Our team turns the conversation into a considered plan with transparent next steps.",
+  },
+  {
+    n: "03",
+    t: "Build & hand over",
+    d: "We manage the details, keep you informed and deliver a home ready for your first day in it.",
+  },
 ];
 
 export function ProcessSection() {
@@ -270,7 +302,9 @@ export function ProcessSection() {
                 </span>
                 <div>
                   <h3 className="text-[15px] font-bold text-navy-900">{s.t}</h3>
-                  <p className="mt-1.5 text-[13px] leading-6 text-slate-500">{s.d}</p>
+                  <p className="mt-1.5 text-[13px] leading-6 text-slate-500">
+                    {s.d}
+                  </p>
                 </div>
               </li>
             ))}
@@ -301,19 +335,68 @@ export function ProcessSection() {
 /* ---------- CONTACT ---------- */
 const fieldClass =
   "rounded-xl border border-line bg-cream/50 px-4 py-3.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-gold-500 focus:bg-white focus:ring-4 focus:ring-gold-500/15";
-const labelClass = "text-[10px] font-bold uppercase tracking-widest text-slate-500";
+const labelClass =
+  "text-[10px] font-bold uppercase tracking-widest text-slate-500";
+
+const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:5001";
 
 export function ContactSection() {
   const [submitted, setSubmitted] = useState(false);
   const [interest, setInterest] = useState(interests[0]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setSubmitted(true);
+    if (loading) return;
+
+    const form = e.currentTarget;
+    const data = new FormData(form);
+
+    setLoading(true);
+    setError("");
+
+    try {
+      const res = await fetch(`${API_URL}/api/contact`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: data.get("name"),
+          phone: data.get("phone"),
+          email: data.get("email"),
+          message: data.get("message"),
+          planning: interest,
+          website: data.get("website"),
+        }),
+      });
+
+      const json = await res.json().catch(() => null);
+
+      if (!res.ok || !json?.ok) {
+        throw new Error(
+          json?.error || "Something went wrong. Please try again.",
+        );
+      }
+
+      form.reset();
+      setInterest(interests[0]);
+      setSubmitted(true);
+    } catch (err) {
+      setError(
+        err instanceof TypeError
+          ? "Can't reach the server. Please check your connection or call us directly."
+          : (err as Error).message,
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <section id="contact" className="relative overflow-hidden bg-navy-950 py-20 text-white sm:py-28 lg:py-32">
+    <section
+      id="contact"
+      className="relative overflow-hidden bg-navy-950 py-20 text-white sm:py-28 lg:py-32"
+    >
       <div className="pointer-events-none absolute -left-24 -top-24 h-[420px] w-[420px] rounded-full bg-gold-500/15 blur-3xl" />
       <div className="relative mx-auto grid w-[min(1152px,calc(100%-40px))] items-start gap-12 sm:w-[min(1152px,calc(100%-64px))] lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
         <Reveal>
@@ -324,13 +407,19 @@ export function ContactSection() {
             Homes will come back to you within one working day.
           </p>
           <div className="mt-10 flex flex-col gap-4">
-            <a href="tel:+919876543210" className="group flex items-center gap-4 text-sm text-white/90 transition hover:text-gold-200">
+            <a
+              href="tel:+919876543210"
+              className="group flex items-center gap-4 text-sm text-white/90 transition hover:text-gold-200"
+            >
               <span className="grid h-11 w-11 place-items-center rounded-full bg-white/10 text-gold-500 transition group-hover:bg-gold-500 group-hover:text-white">
                 <Phone size={17} />
               </span>
               +91 98765 43210
             </a>
-            <a href="mailto:hello@amityhomes.in" className="group flex items-center gap-4 break-all text-sm text-white/90 transition hover:text-gold-200">
+            <a
+              href="mailto:hello@amityhomes.in"
+              className="group flex items-center gap-4 break-all text-sm text-white/90 transition hover:text-gold-200"
+            >
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/10 text-gold-500 transition group-hover:bg-gold-500 group-hover:text-white">
                 <Mail size={17} />
               </span>
@@ -353,7 +442,9 @@ export function ContactSection() {
                   <Check size={26} />
                 </span>
                 <Eyebrow>Message received</Eyebrow>
-                <h3 className="font-serif text-3xl font-medium text-navy-900 sm:text-4xl">We’ll be in touch soon.</h3>
+                <h3 className="font-serif text-3xl font-medium text-navy-900 sm:text-4xl">
+                  We’ll be in touch soon.
+                </h3>
                 <p className="mt-4 max-w-sm text-sm leading-7 text-slate-500">
                   Thank you for reaching out to SKC Homes &amp; Amity Homes. Our
                   team will call you within one working day.
@@ -367,8 +458,26 @@ export function ContactSection() {
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-                <fieldset>
+              <form
+                onSubmit={handleSubmit}
+                className="flex flex-col gap-5"
+                noValidate={false}
+              >
+                <div
+                  aria-hidden="true"
+                  className="absolute -left-[9999px] h-0 w-0 overflow-hidden"
+                >
+                  <label>
+                    Website
+                    <input
+                      type="text"
+                      name="website"
+                      tabIndex={-1}
+                      autoComplete="off"
+                    />
+                  </label>
+                </div>
+                <fieldset disabled={loading}>
                   <legend className={`${labelClass} mb-3`}>I’m planning</legend>
                   <div className="flex flex-wrap gap-2">
                     {interests.map((o) => (
@@ -392,29 +501,71 @@ export function ContactSection() {
                 <div className="grid gap-5 sm:grid-cols-2">
                   <label className="flex flex-col gap-2">
                     <span className={labelClass}>Your name</span>
-                    <input type="text" name="name" required placeholder="e.g. Priya Sharma" className={fieldClass} />
+                    <input
+                      type="text"
+                      name="name"
+                      required
+                      placeholder="e.g. Priya Sharma"
+                      className={fieldClass}
+                    />
                   </label>
                   <label className="flex flex-col gap-2">
                     <span className={labelClass}>Phone number</span>
-                    <input type="tel" name="phone" required placeholder="+91" className={fieldClass} />
+                    <input
+                      type="tel"
+                      name="phone"
+                      required
+                      placeholder="+91"
+                      className={fieldClass}
+                    />
                   </label>
                 </div>
                 <label className="flex flex-col gap-2">
                   <span className={labelClass}>Email address</span>
-                  <input type="email" name="email" required placeholder="you@example.com" className={fieldClass} />
+                  <input
+                    type="email"
+                    name="email"
+                    required
+                    placeholder="you@example.com"
+                    className={fieldClass}
+                  />
                 </label>
                 <label className="flex flex-col gap-2">
                   <span className={labelClass}>Tell us about your project</span>
-                  <textarea name="message" rows={4} required placeholder="Plot size, location, timeline, or just an idea..." className={`${fieldClass} resize-y`} />
+                  <textarea
+                    name="message"
+                    rows={4}
+                    required
+                    placeholder="Plot size, location, timeline, or just an idea..."
+                    className={`${fieldClass} resize-y`}
+                  />
                 </label>
+                {error && (
+                  <p
+                    role="alert"
+                    className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700"
+                  >
+                    <AlertCircle size={15} className="mt-px shrink-0" /> {error}
+                  </p>
+                )}
                 <button
                   type="submit"
-                  className="inline-flex items-center justify-center gap-3 rounded-full bg-gold-500 px-8 py-4 text-sm font-bold text-white shadow-lg shadow-gold-600/30 transition hover:-translate-y-0.5 hover:bg-gold-600 sm:self-start"
+                  disabled={loading}
+                  className="inline-flex items-center justify-center gap-3 rounded-full bg-gold-500 px-8 py-4 text-sm font-bold text-white shadow-lg shadow-gold-600/30 transition hover:-translate-y-0.5 hover:bg-gold-600 disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0 sm:self-start"
                 >
-                  Start the conversation <Send size={17} />
+                  {loading ? (
+                    <>
+                      Sending… <Loader2 size={17} className="animate-spin" />
+                    </>
+                  ) : (
+                    <>
+                      Start the conversation <Send size={17} />
+                    </>
+                  )}
                 </button>
                 <p className="flex items-center gap-2 text-[11px] text-slate-400">
-                  <ShieldCheck size={14} className="text-gold-600" /> Your details are private and never shared.
+                  <ShieldCheck size={14} className="text-gold-600" /> Your
+                  details are private and never shared.
                 </p>
               </form>
             )}
@@ -438,9 +589,16 @@ export function Footer() {
           <br />
           the way you live.
         </p>
-        <nav className="flex flex-wrap gap-x-6 gap-y-2 text-[13px] font-medium text-slate-500 lg:ml-auto" aria-label="Footer navigation">
+        <nav
+          className="flex flex-wrap gap-x-6 gap-y-2 text-[13px] font-medium text-slate-500 lg:ml-auto"
+          aria-label="Footer navigation"
+        >
           {navItems.map((n) => (
-            <a key={n.href} href={n.href} className="transition hover:text-gold-600">
+            <a
+              key={n.href}
+              href={n.href}
+              className="transition hover:text-gold-600"
+            >
               {n.label}
             </a>
           ))}
@@ -463,9 +621,13 @@ export function Footer() {
       </div>
       <div className="border-t border-line">
         <div className="mx-auto flex w-[min(1152px,calc(100%-40px))] flex-col gap-1 py-5 text-[11px] text-slate-400 sm:w-[min(1152px,calc(100%-64px))] sm:flex-row sm:justify-between">
-          <span>© {new Date().getFullYear()} SKC Homes &amp; Amity Homes. All rights reserved.</span>
+          <span>
+            © {new Date().getFullYear()} SKC Homes &amp; Amity Homes. All rights
+            reserved.
+          </span>
           <span className="flex items-center gap-1.5">
-            <Star size={11} className="text-gold-500" fill="currentColor" /> Built with care in Chennai
+            <Star size={11} className="text-gold-500" fill="currentColor" />{" "}
+            Built with care in Chennai
           </span>
         </div>
       </div>
